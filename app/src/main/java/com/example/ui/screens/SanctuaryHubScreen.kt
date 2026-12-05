@@ -97,7 +97,7 @@ fun SanctuaryHubScreen(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(215.dp)
+                    .height(240.dp)
                     .clip(MaterialTheme.shapes.large)
                     .clickable { onInspectHeroine(mascotDef.id) },
                 shape = MaterialTheme.shapes.large,
@@ -114,11 +114,9 @@ fun SanctuaryHubScreen(
                             .fillMaxSize()
                             .background(
                                 Brush.horizontalGradient(
-                                    colors = listOf(
-                                        ObsidianVoid.copy(alpha = 0.94f),
-                                        ObsidianVoid.copy(alpha = 0.72f),
-                                        Color.Transparent
-                                    )
+                                    0.0f to ObsidianVoid.copy(alpha = 0.92f),
+                                    0.45f to ObsidianVoid.copy(alpha = 0.65f),
+                                    0.85f to Color.Transparent
                                 )
                             )
                     )

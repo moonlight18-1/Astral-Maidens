@@ -237,6 +237,7 @@ fun AuthScreen(
                                 scope = scope,
                                 onAuthCancelled = {
                                     isLoading = false
+                                    errorMessage = "Đăng nhập Google bị hủy hoặc chữ ký SHA-1 chưa khớp cấu hình Firebase."
                                 }
                             )
                         },

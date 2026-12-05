@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -153,7 +154,8 @@ fun StarlightBackdrop(
 fun HeroinePortraitArt(
     heroine: HeroineDefinition,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop
+    contentScale: ContentScale = ContentScale.Crop,
+    alignment: Alignment = BiasAlignment(0f, -0.55f)
 ) {
     val resId = heroine.portraitResId
     if (resId != null) {
@@ -161,7 +163,8 @@ fun HeroinePortraitArt(
             painter = painterResource(id = resId),
             contentDescription = "${heroine.name} - ${heroine.title}",
             modifier = modifier,
-            contentScale = contentScale
+            contentScale = contentScale,
+            alignment = alignment
         )
     } else {
         val elemColor = heroine.element.accentColor()
