@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Astral Maidens</string>
+    <string name="auth_subtitle">Triệu hồi các nữ chiến binh ánh trăng, xây dựng đội hình 4 tướng bất bại và chinh phục phó bản theo mùa.</string>
+    <string name="sign_in_with_google">Đăng nhập bằng Google</string>
+    <string name="nav_sanctuary">Sảnh Chính</string>
+    <string name="nav_barracks">Kho Tướng</string>
+    <string name="nav_summon">Triệu Hồi</string>
+    <string name="nav_event">Sự Kiện</string>
+    <string name="nav_battle">Chiến Đấu</string>
+</resources>

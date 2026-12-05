@@ -1,0 +1,193 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 60 &&
+             data.gold is int && data.gold >= 0 && data.gold <= 999999999 &&
+             data.gems is int && data.gems >= 0 && data.gems <= 999999999 &&
+             data.eventTokens is int && data.eventTokens >= 0 && data.eventTokens <= 999999999 &&
+             data.expPotions is int && data.expPotions >= 0 && data.expPotions <= 999999 &&
+             data.arcaneTomes is int && data.arcaneTomes >= 0 && data.arcaneTomes <= 999999 &&
+             data.pityStandard is int && data.pityStandard >= 0 && data.pityStandard <= 50 &&
+             data.pitySeasonal is int && data.pitySeasonal >= 0 && data.pitySeasonal <= 50 &&
+             data.highestCampaignStage is int && data.highestCampaignStage >= 0 && data.highestCampaignStage <= 100 &&
+             data.highestEventStage is int && data.highestEventStage >= 0 && data.highestEventStage <= 100 &&
+             data.squadCardIds is list && data.squadCardIds.size() <= 4 &&
+             (data.squadCardIds.size() == 0 || (data.squadCardIds[0] is string && data.squadCardIds[0].size() <= 64)) &&
+             data.claimedMilestones is list && data.claimedMilestones.size() <= 20 &&
+             (data.claimedMilestones.size() == 0 || (data.claimedMilestones[0] is string && data.claimedMilestones[0].size() <= 64)) &&
+             data.selectedEventId is string && data.selectedEventId.size() >= 1 && data.selectedEventId.size() <= 64 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOwnedCard(data, userId, cardId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.heroineId is string &&
+             data.heroineId == cardId &&
+             data.heroineId.size() >= 1 &&
+             data.heroineId.size() <= 64 &&
+             data.heroineId.matches('^[a-zA-Z0-9_\\-]+$') &&
+             data.rarity in ['R', 'SR', 'SSR', 'UR'] &&
+             data.level is int && data.level >= 1 && data.level <= 100 &&
+             data.stars is int && data.stars >= 1 && data.stars <= 6 &&
+             data.shards is int && data.shards >= 0 && data.shards <= 9999 &&
+             data.skill1Level is int && data.skill1Level >= 1 && data.skill1Level <= 10 &&
+             data.skill2Level is int && data.skill2Level >= 1 && data.skill2Level <= 10 &&
+             data.ultimateLevel is int && data.ultimateLevel >= 1 && data.ultimateLevel <= 10 &&
+             data.bondLevel is int && data.bondLevel >= 1 && data.bondLevel <= 10 &&
+             data.weaponTier is int && data.weaponTier >= 1 && data.weaponTier <= 10 &&
+             data.relicTier is int && data.relicTier >= 1 && data.relicTier <= 10 &&
+             data.favorite is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBattleLog(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.mode in ['CAMPAIGN', 'SEASONAL_EVENT', 'GACHA'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.victory is bool &&
+             data.goldDelta is int && data.goldDelta >= -1000000 && data.goldDelta <= 1000000 &&
+             data.gemsDelta is int && data.gemsDelta >= -100000 && data.gemsDelta <= 100000 &&
+             data.eventTokensDelta is int && data.eventTokensDelta >= -100000 && data.eventTokensDelta <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'gold', 'gems', 'eventTokens',
+                         'expPotions', 'arcaneTomes', 'pityStandard', 'pitySeasonal',
+                         'highestCampaignStage', 'highestEventStage', 'squadCardIds',
+                         'claimedMilestones', 'selectedEventId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'gold', 'gems', 'eventTokens',
+                         'expPotions', 'arcaneTomes', 'pityStandard', 'pitySeasonal',
+                         'highestCampaignStage', 'highestEventStage', 'squadCardIds',
+                         'claimedMilestones', 'selectedEventId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Squad configuration change
+                         incoming().diff(existing()).affectedKeys().hasOnly(['squadCardIds', 'updatedAt']) ||
+                         // Action: Economy, gacha, upgrade, or stage progression update
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'gold', 'gems', 'eventTokens', 'expPotions',
+                           'arcaneTomes', 'pityStandard', 'pitySeasonal', 'highestCampaignStage',
+                           'highestEventStage', 'squadCardIds', 'claimedMilestones',
+                           'selectedEventId', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /cards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'heroineId', 'rarity', 'level', 'stars', 'shards',
+                           'skill1Level', 'skill2Level', 'ultimateLevel', 'bondLevel',
+                           'weaponTier', 'relicTier', 'favorite', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'heroineId', 'rarity', 'level', 'stars', 'shards',
+                           'skill1Level', 'skill2Level', 'ultimateLevel', 'bondLevel',
+                           'weaponTier', 'relicTier', 'favorite', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidOwnedCard(incoming(), userId, cardId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidOwnedCard(incoming(), userId, cardId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().heroineId == existing().heroineId &&
+                         incoming().rarity == existing().rarity &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Duplicate gacha shard conversion
+                           incoming().diff(existing()).affectedKeys().hasOnly(['shards', 'updatedAt']) ||
+                           // Action: Multi-tier heroine upgrade (level, stars, skills, gear, bond)
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'level', 'stars', 'shards', 'skill1Level', 'skill2Level',
+                             'ultimateLevel', 'bondLevel', 'weaponTier', 'relicTier', 'updatedAt'
+                           ]) ||
+                           // Action: Toggle favorite / sanctuary mascot
+                           incoming().diff(existing()).affectedKeys().hasOnly(['favorite', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      match /battleLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'mode', 'title', 'victory',
+                           'goldDelta', 'gemsDelta', 'eventTokensDelta', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'mode', 'title', 'victory',
+                           'goldDelta', 'gemsDelta', 'eventTokensDelta', 'createdAt'
+                         ]) &&
+                         isValidBattleLog(incoming(), userId);
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

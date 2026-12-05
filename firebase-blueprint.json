@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player profile, economy currencies, gacha pity counters, progression milestones, and active 4-heroine squad.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Commander display name."
+        },
+        "gold": {
+          "type": "integer",
+          "description": "In-game gold earned from battles for upgrades."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Starlight gems earned from quests and stages for gacha summoning."
+        },
+        "eventTokens": {
+          "type": "integer",
+          "description": "Seasonal event currency earned in seasonal dungeon stages."
+        },
+        "expPotions": {
+          "type": "integer",
+          "description": "EXP potions used to level up heroines."
+        },
+        "arcaneTomes": {
+          "type": "integer",
+          "description": "Arcane tomes used to upgrade heroine skills."
+        },
+        "pityStandard": {
+          "type": "integer",
+          "description": "Standard gacha banner pity counter (0..50)."
+        },
+        "pitySeasonal": {
+          "type": "integer",
+          "description": "Seasonal limited gacha banner pity counter (0..50)."
+        },
+        "highestCampaignStage": {
+          "type": "integer",
+          "description": "Highest cleared campaign stage index."
+        },
+        "highestEventStage": {
+          "type": "integer",
+          "description": "Highest cleared seasonal event stage index."
+        },
+        "squadCardIds": {
+          "type": "array",
+          "description": "Up to 4 owned card document IDs assigned to the active battle squad."
+        },
+        "claimedMilestones": {
+          "type": "array",
+          "description": "Up to 20 seasonal milestone IDs claimed by the player."
+        },
+        "selectedEventId": {
+          "type": "string",
+          "description": "Active seasonal event identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "gold",
+        "gems",
+        "eventTokens",
+        "expPotions",
+        "arcaneTomes",
+        "pityStandard",
+        "pitySeasonal",
+        "highestCampaignStage",
+        "highestEventStage",
+        "squadCardIds",
+        "claimedMilestones",
+        "selectedEventId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OwnedHeroineCard": {
+      "title": "OwnedHeroineCard",
+      "description": "Collected anime heroine card with level, star awakening, duplicate shards, skill levels, equipment tiers, and bond rank.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "heroineId": {
+          "type": "string",
+          "description": "Catalog identifier of the heroine."
+        },
+        "rarity": {
+          "type": "string",
+          "enum": ["R", "SR", "SSR", "UR"],
+          "description": "Heroine rarity tier."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current heroine level (1..100)."
+        },
+        "stars": {
+          "type": "integer",
+          "description": "Star awakening rank (1..6)."
+        },
+        "shards": {
+          "type": "integer",
+          "description": "Duplicate heroine shards used for star awakening."
+        },
+        "skill1Level": {
+          "type": "integer",
+          "description": "Basic attack skill level (1..10)."
+        },
+        "skill2Level": {
+          "type": "integer",
+          "description": "Active tactical skill level (1..10)."
+        },
+        "ultimateLevel": {
+          "type": "integer",
+          "description": "Ultimate burst skill level (1..10)."
+        },
+        "bondLevel": {
+          "type": "integer",
+          "description": "Affinity bond rank (1..10)."
+        },
+        "weaponTier": {
+          "type": "integer",
+          "description": "Signature weapon enhancement tier (1..10)."
+        },
+        "relicTier": {
+          "type": "integer",
+          "description": "Arcane relic enhancement tier (1..10)."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether this heroine is marked as favorite or sanctuary mascot."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when card was first obtained."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when card was last upgraded."
+        }
+      },
+      "required": [
+        "userId",
+        "heroineId",
+        "rarity",
+        "level",
+        "stars",
+        "shards",
+        "skill1Level",
+        "skill2Level",
+        "ultimateLevel",
+        "bondLevel",
+        "weaponTier",
+        "relicTier",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BattleLogRecord": {
+      "title": "BattleLogRecord",
+      "description": "Immutable record of battle outcomes and gacha summon sessions.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["CAMPAIGN", "SEASONAL_EVENT", "GACHA"],
+          "description": "Activity mode."
+        },
+        "title": {
+          "type": "string",
+          "description": "Summary title of the stage or summon banner."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "Whether the battle was won or summon succeeded."
+        },
+        "goldDelta": {
+          "type": "integer",
+          "description": "Net gold gained or spent."
+        },
+        "gemsDelta": {
+          "type": "integer",
+          "description": "Net gems gained or spent."
+        },
+        "eventTokensDelta": {
+          "type": "integer",
+          "description": "Net seasonal event tokens gained or spent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the event."
+        }
+      },
+      "required": [
+        "userId",
+        "mode",
+        "title",
+        "victory",
+        "goldDelta",
+        "gemsDelta",
+        "eventTokensDelta",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Per-user player profile, currencies, pity counters, and squad configuration."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": {
+        "$ref": "#/entities/OwnedHeroineCard"
+      },
+      "description": "Collected heroine cards owned by the user."
+    },
+    "/users/{userId}/battleLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/BattleLogRecord"
+      },
+      "description": "Immutable battle and gacha activity log for the user."
+    }
+  }
+}
