@@ -24,32 +24,52 @@ jobs:
       - name: Prepare signing keystore, Firebase config, and environment
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '[:space:]' < debug.keystore.base64 | base64 -d > debug.keystore
+            elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+              printf '%s' "$DEBUG_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > debug.keystore
+            else
+              echo "::warning::DEBUG_KEYSTORE_BASE64 not set; generating a temporary debug.keystore. APK will build, but Google Sign-In requires matching SHA-1 in Firebase."
+              keytool -genkeypair -noprompt \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
+          keytool -list -v -keystore debug.keystore -storepass android | grep -E "SHA1:|SHA256:" || true
+
           if [ ! -f .env ] && [ -f .env.example ]; then
             cp .env.example .env
           fi
+
           if [ ! -f app/google-services.json ]; then
             if [ -n "$GOOGLE_SERVICES_JSON" ]; then
               if printf '%s' "$GOOGLE_SERVICES_JSON" | grep -q '"project_info"'; then
                 printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
               else
-                printf '%s' "$GOOGLE_SERVICES_JSON" | base64 -d > app/google-services.json
+                printf '%s' "$GOOGLE_SERVICES_JSON" | tr -d '[:space:]' | base64 -d > app/google-services.json
               fi
             else
               echo "::error::Missing app/google-services.json. Add GOOGLE_SERVICES_JSON in GitHub Repo Settings -> Secrets and variables -> Actions (copy from app/google-services.json in AI Studio), then re-run this workflow."
               exit 1
             fi
           fi
+          python3 -m json.tool app/google-services.json > /dev/null
           chmod +x ./gradlew
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
